@@ -1,12 +1,15 @@
 import streamlit as st
 from openai import OpenAI
 
+# Fine-tuned genealogy model ID
+FINE_TUNED_MODEL_ID = "ft:gpt-4o-mini-2024-07-18:personal::D63amuC2"
+
 # Show title and description.
-st.title("💬 Chatbot")
+st.title("💬 Chinese Family History Chatbot")
 st.write(
-    "This is a simple chatbot that uses OpenAI's GPT-3.5 model to generate responses. "
-    "To use this app, you need to provide an OpenAI API key, which you can get [here](https://platform.openai.com/account/api-keys). "
-    "You can also learn how to build this app step by step by [following our tutorial](https://docs.streamlit.io/develop/tutorials/llms/build-conversational-apps)."
+    "This chatbot uses OpenAI gpt 3.5 base model, that was fine-tuned to be a genealogy model to analyze Chinese family history (Jiapu). "
+    "It translates Chinese family records into English and extracts hierarchical family trees. "
+    "To use this app, you need to provide an OpenAI API key, which you can get [here](https://platform.openai.com/account/api-keys)."
 )
 
 # Ask user for their OpenAI API key via `st.text_input`.
@@ -32,7 +35,7 @@ else:
 
     # Create a chat input field to allow the user to enter a message. This will display
     # automatically at the bottom of the page.
-    if prompt := st.chat_input("What is up?"):
+    if prompt := st.chat_input("I am a friendly Chinese History historian, how can I help you?"):
 
         # Store and display the current prompt.
         st.session_state.messages.append({"role": "user", "content": prompt})
@@ -41,11 +44,14 @@ else:
 
         # Generate a response using the OpenAI API.
         stream = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model=FINE_TUNED_MODEL_ID,
             messages=[
+                {"role": "system", "content": "You are a professional genealogist. Translate Chinese family history (Jiapu) into English, including Pinyin and Chinese characters, and output a clear, hierarchical family tree."}
+            ] + [
                 {"role": m["role"], "content": m["content"]}
                 for m in st.session_state.messages
             ],
+            temperature=0.3,
             stream=True,
         )
 
